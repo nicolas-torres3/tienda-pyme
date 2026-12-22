@@ -165,13 +165,13 @@ Todos los endpoints de carrito requieren autenticación. Para usuarios invitados
 // Response 200 — con Stripe configurado
 { "mode": "stripe", "order_id": 7, "checkout_url": "https://checkout.stripe.com/..." }
 
-// Response 200 — sin STRIPE_SECRET_KEY (modo demo)
+// Response 200 — sin STRIPE_SECRET_KEY y con DEBUG=True (modo demo). Con DEBUG=False responde 503
 { "mode": "demo", "order_id": 7, "checkout_url": "http://localhost:5173/checkout/success?order=7" }
 ```
 
 **Estados de orden**: `pending` → `paid` → `shipped` → `delivered` (también `cancelled`)
 
-*El webhook no requiere JWT pero valida la firma `Stripe-Signature`.
+*El webhook no requiere JWT pero valida la firma `Stripe-Signature`. Sin `STRIPE_WEBHOOK_SECRET` responde 503.
 
 ---
 

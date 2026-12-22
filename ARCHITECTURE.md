@@ -64,7 +64,7 @@ Cada app Django es independiente y sigue la estructura estándar: `models → se
   2. Stripe redirige al usuario a `/checkout/success` o `/checkout/cancel`.
   3. `POST /api/webhooks/stripe/` recibe el evento `checkout.session.completed` y marca la orden como `paid`.
 - `OrderItem` guarda un snapshot de `product_name` y `unit_price` para preservar el histórico aunque el producto cambie.
-- Modo demo (sin `STRIPE_SECRET_KEY`): la orden se marca `paid` directamente, útil en desarrollo.
+- Modo demo (sin `STRIPE_SECRET_KEY` y con `DEBUG=True`): la orden se marca `paid` directamente. Con `DEBUG=False` el checkout responde 503.
 
 ### `apps/dashboard`
 - Acceso exclusivo a `is_staff=True`.
