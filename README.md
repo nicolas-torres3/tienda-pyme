@@ -37,7 +37,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 # source .venv/bin/activate     # Linux/Mac
 pip install -r requirements.txt
-cp .env .env.local              # ajustar variables — ver tabla más abajo
+cp .env.example .env            # ajustar variables — ver tabla más abajo
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py seed_catalog   # carga datos de ejemplo (opcional)
@@ -63,14 +63,15 @@ npm run dev
 
 | Variable | Descripción | Default / Ejemplo |
 |---|---|---|
-| `SECRET_KEY` | Clave secreta de Django | generar con `django-admin startproject` |
+| `SECRET_KEY` | Clave secreta de Django | obligatoria con `DEBUG=False`; el comando para generarla está en `.env.example` |
 | `DEBUG` | Modo debug | `True` (dev) / `False` (prod) |
 | `ALLOWED_HOSTS` | Hosts permitidos | `localhost,127.0.0.1` |
 | `DATABASE_URL` | Conexión a PostgreSQL | vacío → usa SQLite |
 | `CORS_ALLOWED_ORIGINS` | Orígenes CORS del frontend | `http://localhost:5173` |
 | `STRIPE_SECRET_KEY` | Clave secreta Stripe (test/prod) | `sk_test_...` |
 | `STRIPE_PUBLISHABLE_KEY` | Clave pública Stripe | `pk_test_...` |
-| `STRIPE_WEBHOOK_SECRET` | Secreto del webhook Stripe | `whsec_...` |
+| `STRIPE_WEBHOOK_SECRET` | Secreto del webhook Stripe; sin él no se confirma ningún pago | `whsec_...` |
+| `NUM_PROXIES` | Proxies de confianza delante de la app (límite de intentos por IP) | `0` (dev) / `1` (prod) |
 | `FRONTEND_URL` | URL del frontend (redirect post-pago) | `http://localhost:5173` |
 | `CLOUDINARY_URL` | URL de Cloudinary (opcional) | `cloudinary://key:secret@cloud` |
 

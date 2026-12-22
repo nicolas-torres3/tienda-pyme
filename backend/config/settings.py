@@ -2,6 +2,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -10,8 +11,20 @@ env = environ.Env(
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
-SECRET_KEY = env("SECRET_KEY", default="django-insecure-dev-key-no-usar-en-prod")
 DEBUG = env("DEBUG")
+
+# Estos valores están publicados en el repositorio: con cualquiera de ellos se pueden
+# falsificar los JWT de cualquier usuario, incluido el administrador.
+CLAVES_PUBLICAS = {
+    "",
+    "django-insecure-dev-key-no-usar-en-prod",
+    "genera-una-clave-larga-y-aleatoria",
+}
+SECRET_KEY = env("SECRET_KEY", default="")
+if SECRET_KEY in CLAVES_PUBLICAS:
+    if not DEBUG:
+        raise ImproperlyConfigured("Define SECRET_KEY con una clave propia antes de usar DEBUG=False.")
+    SECRET_KEY = "django-insecure-dev-key-no-usar-en-prod"
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 
@@ -125,6 +138,10 @@ REST_FRAMEWORK = {
         "rest_framework.filters.OrderingFilter",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Solo lo usan las vistas de ingreso y registro (throttle_scope = "auth").
+    "DEFAULT_THROTTLE_RATES": {"auth": "10/min"},
+    # Proxies de confianza delante de la app. Con None, X-Forwarded-For lo decide el cliente.
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=0 if DEBUG else 1),
 }
 
 SIMPLE_JWT = {
